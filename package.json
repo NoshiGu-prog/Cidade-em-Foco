@@ -9,7 +9,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "build": "tsc --noEmit && expo export --platform web"
+    "build": "tsc --noEmit && expo export --platform web",
+    "build:apk": "npx eas-cli build --platform android --profile preview"
   },
   "dependencies": {
     "@expo-google-fonts/roboto": "^0.4.3",

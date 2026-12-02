@@ -1,11 +1,16 @@
 import cors from "cors";
 import dotenv from "dotenv";
-import express from "express";
+import express, { type Response } from "express";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 import { gerarDescricao } from "./services/descricaoIa.js";
 import { priorizarLista } from "./services/priorizacaoOcorrencias.js";
+import {
+  AuthServiceError,
+  autenticarUsuario,
+  cadastrarUsuario,
+} from "./services/autenticacaoDb.js";
 
 import {
   atualizarStatusOcorrencia,
@@ -29,6 +34,77 @@ app.get("/health", (_req, res) => {
     status: "ok",
     mensagem: "Backend Cidade em Foco funcionando",
   });
+});
+
+function responderErroAuth(
+  res: Response,
+  error: unknown,
+  operacao: string,
+) {
+  if (error instanceof AuthServiceError) {
+    return res.status(error.statusCode).json({ error: error.message });
+  }
+
+  console.error(`Erro ao ${operacao}:`, error);
+  return res.status(500).json({ error: "Não foi possível processar a conta." });
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+app.post("/auth/register", async (req, res) => {
+  const body = isRecord(req.body) ? req.body : {};
+  const { nome, cpf, cidade, email, senha } = body;
+
+  if (
+    typeof nome !== "string" ||
+    typeof cpf !== "string" ||
+    typeof cidade !== "string" ||
+    typeof email !== "string" ||
+    typeof senha !== "string" ||
+    nome.trim().length < 3 ||
+    !/^\d{11}$/.test(cpf.replace(/\D/g, "")) ||
+    !cidade.trim() ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+    senha.length < 6
+  ) {
+    return res.status(400).json({ error: "Confira os dados informados." });
+  }
+
+  try {
+    const usuario = await cadastrarUsuario({
+      nome,
+      cpf,
+      cidade,
+      email,
+      senha,
+    });
+    return res.status(201).json(usuario);
+  } catch (error) {
+    return responderErroAuth(res, error, "cadastrar usuário");
+  }
+});
+
+app.post("/auth/login", async (req, res) => {
+  const body = isRecord(req.body) ? req.body : {};
+  const { email, senha } = body;
+
+  if (
+    typeof email !== "string" ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+    typeof senha !== "string" ||
+    !senha
+  ) {
+    return res.status(400).json({ error: "Informe e-mail e senha válidos." });
+  }
+
+  try {
+    const usuario = await autenticarUsuario(email, senha);
+    return res.json(usuario);
+  } catch (error) {
+    return responderErroAuth(res, error, "autenticar usuário");
+  }
 });
 
 app.post("/ocorrencias/priorizadas", (req, res) => {

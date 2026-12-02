@@ -1,26 +1,17 @@
-import { API_URL } from "../config/api";
-
 import type {
   OcorrenciaPrioritizada,
   OcorrenciaType,
 } from "../types/ocorrencia";
+import { apiRequest } from "./api";
 
 export async function priorizarNoBackend(
   ocorrencias: OcorrenciaType[],
 ): Promise<OcorrenciaPrioritizada[]> {
-  const resposta = await fetch(`${API_URL}/ocorrencias/priorizadas`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ ocorrencias }),
-  });
-
-  if (!resposta.ok) {
-    throw new Error("Não foi possível priorizar as ocorrências.");
-  }
-
-  const dados: unknown = await resposta.json();
+  const dados: unknown = await apiRequest(
+    "/ocorrencias/priorizadas",
+    "POST",
+    { ocorrencias },
+  );
 
   if (
     typeof dados !== "object" ||

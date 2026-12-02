@@ -41,7 +41,7 @@ Na primeira unidade foram desenvolvidos e integrados os fluxos iniciais do aplic
 
 Os fluxos da primeira entrega foram testados de forma integrada no front-end.
 
-> Nesta etapa, cadastro, login e registro de ocorrência ainda não possuem persistência em banco de dados. A autenticação real de usuários, o armazenamento das ocorrências e o upload permanente das imagens serão integrados posteriormente com o backend.
+> O cadastro e o login agora usam o PostgreSQL pelo backend. O armazenamento de ocorrências e de imagens continua evoluindo separadamente.
 
 ## Tecnologias
 
@@ -71,14 +71,32 @@ As funcionalidades são desenvolvidas em branches próprias e integradas à `dev
 
 ## Como executar
 
-Com Node.js e npm instalados, execute:
+Configure o banco copiando `backend/.env.example` para `backend/.env` e preenchendo
+`DATABASE_URL` com a URL do PostgreSQL. Em seguida, inicie o backend e o Expo em
+terminais separados:
 
 ```bash
-npm install
+npm run start:backend
+```
+
+```bash
 npm start
 ```
 
-O Expo permitirá executar o projeto nas plataformas disponíveis durante o desenvolvimento.
+O backend cria a tabela `usuarios` ao receber a primeira operação de cadastro ou login.
+
+## Gerar APK para Android
+
+O perfil `preview` do EAS gera um APK de instalação direta. Após vincular o projeto
+a uma conta Expo/EAS, execute:
+
+```bash
+npx eas-cli login
+npx eas-cli init
+npm run build:apk
+```
+
+O EAS disponibilizará o APK gerado na página do build.
 
 ## Estado atual
 

@@ -1,6 +1,5 @@
 import { OcorrenciaType } from "../types/ocorrencia";
-
-const API_URL = "http://localhost:3333";
+import { apiRequest } from "./api";
 
 interface HistoricoStatusApi {
   status_anterior: OcorrenciaType["historicoStatus"][number]["statusAnterior"];
@@ -24,13 +23,7 @@ interface OcorrenciaApi {
 }
 
 export async function listarOcorrenciasApi(): Promise<OcorrenciaType[]> {
-  const resposta = await fetch(`${API_URL}/ocorrencias`);
-
-  if (!resposta.ok) {
-    throw new Error("Não foi possível buscar as ocorrências.");
-  }
-
-  const dados: OcorrenciaApi[] = await resposta.json();
+  const dados = await apiRequest<OcorrenciaApi[]>("/ocorrencias", "GET");
 
   return dados.map((item) => ({
     id: item.id,
@@ -65,39 +58,14 @@ export interface NovaOcorrenciaApi {
 }
 
 export async function criarOcorrenciaApi(dados: NovaOcorrenciaApi) {
-  const resposta = await fetch(`${API_URL}/ocorrencias`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(dados),
-  });
-
-  if (!resposta.ok) {
-    throw new Error("Não foi possível registrar a ocorrência.");
-  }
-
-  return resposta.json();
+  return apiRequest("/ocorrencias", "POST", dados);
 }
 
 export async function atualizarStatusOcorrenciaApi(
   ocorrenciaId: string,
   status: "ENVIADA" | "EM_ANALISE" | "EM_ANDAMENTO" | "RESOLVIDA",
 ) {
-  const resposta = await fetch(
-    `${API_URL}/ocorrencias/${ocorrenciaId}/status`,
-    {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ status }),
-    },
-  );
-
-  if (!resposta.ok) {
-    throw new Error("Não foi possível atualizar o status da ocorrência.");
-  }
-
-  return resposta.json();
+  return apiRequest(`/ocorrencias/${ocorrenciaId}/status`, "PATCH", {
+    status,
+  });
 }

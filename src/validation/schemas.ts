@@ -3,24 +3,9 @@ import { z } from "zod";
 import { TIPO_OCORRENCIA_VALUES } from "../types/ocorrencia";
 
 export const loginSchema = z.object({
-  email: z.string().trim().min(1, "Informe um e-mail válido"),
+  email: z.string().trim().email("Informe um e-mail válido"),
   senha: z.string().min(1, "Informe sua senha"),
 });
-
-export const usuariosMockados = [
-  {
-    nome: "Maria da Silva",
-    cpf: "529.982.247-25",
-    cidade: "Caxias do Sul",
-    email: "maria.silva@example.com",
-  },
-  {
-    nome: "João de Souza",
-    cpf: "935.411.347-80",
-    cidade: "Bento Gonçalves",
-    email: "joao.souza@example.com",
-  },
-] as const;
 
 export const cadastroSchema = z
   .object({
@@ -31,19 +16,9 @@ export const cadastroSchema = z
       .min(1, "Informe seu CPF")
       .refine((value) => cpf.isValid(value), {
         message: "Informe um CPF válido",
-      })
-      .refine(
-        (value) =>
-          !usuariosMockados.some(
-            (usuario) =>
-              usuario.cpf.replace(/\D/g, "") === value.replace(/\D/g, ""),
-          ),
-        {
-          message: "Este CPF já está cadastrado",
-        },
-      ),
+      }),
     cidade: z.string().trim().min(1, "Informe sua cidade"),
-    email: z.string().min(1, "Informe um e-mail válido"),
+    email: z.string().trim().email("Informe um e-mail válido"),
     senha: z.string().min(6, "A senha deve ter pelo menos 6 caracteres"),
     confirmarSenha: z.string().min(1, "Confirme sua senha"),
     termos: z.boolean().refine((value) => value, {

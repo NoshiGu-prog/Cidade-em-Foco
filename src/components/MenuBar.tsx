@@ -8,7 +8,7 @@ import {
 } from "lucide-react-native";
 import * as React from "react";
 import { StyleSheet } from "react-native";
-import { BottomNavigation, Text } from "react-native-paper";
+import { BottomNavigation } from "react-native-paper";
 import { FeedMapaScreen } from "../screens/FeedMapa/FeedMapaScreen";
 // Mere Helen: importa a nova tela de lista de ocorrências.
 import { DashboardScreen } from "../screens/Dashboard/DashboardScreen";
@@ -19,14 +19,13 @@ import type { OcorrenciaType } from "../types/ocorrencia";
 import { RouteType } from "../types/routes";
 import { ocorrenciasMock } from "./mock";
 import { AcompanhamentoStatusScreen } from "../screens/AcompanhamentoStatusScreen";
+import { PerfilScreen } from "../screens/PerfilScreen";
 
 // Item 10: usa o mesmo armazenamento consultado pelo Feed e pelo Dashboard.
 import {
   carregarOcorrencias,
   salvarOcorrencias,
 } from "../services/ocorrenciasStorage";
-
-const PerfilScreen = () => <Text>Perfil</Text>;
 
 export const MenuBar = () => {
   const [index, setIndex] = React.useState(0);

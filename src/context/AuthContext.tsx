@@ -9,40 +9,42 @@ import {
   clearSession,
   getStoredSession,
   saveSession,
+  type UserProfile,
 } from "../services/session";
 
 type AuthContextValue = {
   isAuthenticated: boolean;
   isLoading: boolean;
-  signIn: () => Promise<void>;
+  user: UserProfile | null;
+  signIn: (user: UserProfile) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     getStoredSession()
-      .then(setIsAuthenticated)
+      .then(setUser)
       .finally(() => setIsLoading(false));
   }, []);
 
-  const signIn = async () => {
-    await saveSession();
-    setIsAuthenticated(true);
+  const signIn = async (profile: UserProfile) => {
+    await saveSession(profile);
+    setUser(profile);
   };
 
   const signOut = async () => {
     await clearSession();
-    setIsAuthenticated(false);
+    setUser(null);
   };
 
   return (
     <AuthContext.Provider
-      value={{ isAuthenticated, isLoading, signIn, signOut }}
+      value={{ isAuthenticated: user !== null, isLoading, user, signIn, signOut }}
     >
       {children}
     </AuthContext.Provider>

@@ -1,42 +1,29 @@
-# Login e Validação
+# Cadastro e autenticação
 
 ## Descrição
 
-A tela de login realiza a validação dos campos de e-mail e senha antes
-de permitir o acesso à aplicação.
-
-A validação utiliza **React Hook Form** e **Zod**, seguindo a estrutura
-já existente no projeto.
+O cadastro e o login validam os dados no aplicativo e enviam as credenciais ao
+backend. O acesso só é liberado após o backend confirmar a conta no PostgreSQL.
 
 ## Funcionamento
 
-O fluxo implementado é:
+1. O cadastro envia nome, CPF, cidade, e-mail e senha para `POST /auth/register`.
+2. O backend cria a tabela `usuarios` se necessário e salva os dados. A senha é
+   armazenada como hash `scrypt` com salt aleatório; o cadastro público cria
+   usuários com papel `cidadão`.
+3. O login envia e-mail e senha para `POST /auth/login`.
+4. O backend busca o e-mail e compara a senha com o hash salvo. Conta inexistente
+   ou senha incorreta retorna a mesma mensagem de erro.
+5. A sessão local só é gravada após o backend retornar o perfil confirmado.
 
-1.  O usuário informa o e-mail e a senha.
-2.  Os campos são validados pelo formulário.
-3.  Caso os dados sejam inválidos, a aplicação informa os erros de
-    preenchimento.
-4.  Caso os dados sejam válidos, o usuário é direcionado para a tela de
-    **Registro de Ocorrência**.
+## Configuração
 
-## Arquivo alterado
+Defina `DATABASE_URL` no arquivo `backend/.env` usando o formato indicado em
+`backend/.env.example`. Inicie o backend com `npm run start:backend` e o app com
+`npm start`, em terminais separados.
 
-`src/screens/LoginScreen.tsx`
+## Papel do usuário
 
-Foi adicionada a navegação para a rota `RegistroOcorrencia` após a
-validação do formulário:
-
-``` tsx
-const onSubmit = (data: LoginFormData) => {
-  console.log("Login válido", data);
-  navigation.navigate("RegistroOcorrencia");
-};
-```
-
-A rota `RegistroOcorrencia` já estava configurada no projeto.
-
-## Observação
-
-Nesta etapa, o login realiza apenas a validação local dos campos. A
-autenticação com usuário e senha armazenados no backend será
-implementada posteriormente.
+O cadastro público não permite escolher papel administrativo. Para contas
+administrativas, o papel deve ser atribuído diretamente no banco por uma pessoa
+autorizada.
