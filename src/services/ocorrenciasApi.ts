@@ -1,6 +1,5 @@
+import { API_URL } from "../config/api";
 import { OcorrenciaType } from "../types/ocorrencia";
-
-const API_URL = "http://localhost:3333";
 
 interface HistoricoStatusApi {
   status_anterior: OcorrenciaType["historicoStatus"][number]["statusAnterior"];
