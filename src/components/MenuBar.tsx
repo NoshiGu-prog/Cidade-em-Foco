@@ -7,8 +7,8 @@ import {
   UserRound,
 } from "lucide-react-native";
 import * as React from "react";
-import { StyleSheet } from "react-native";
-import { BottomNavigation, Text } from "react-native-paper";
+import { StyleSheet, View } from "react-native";
+import { BottomNavigation, Button } from "react-native-paper";
 import { FeedMapaScreen } from "../screens/FeedMapa/FeedMapaScreen";
 // Mere Helen: importa a nova tela de lista de ocorrências.
 import { DashboardScreen } from "../screens/Dashboard/DashboardScreen";
@@ -19,14 +19,25 @@ import type { OcorrenciaType } from "../types/ocorrencia";
 import { RouteType } from "../types/routes";
 import { ocorrenciasMock } from "./mock";
 import { AcompanhamentoStatusScreen } from "../screens/AcompanhamentoStatusScreen";
+import { useAuth } from "../context/AuthContext";
 
-// Item 10: usa o mesmo armazenamento consultado pelo Feed e pelo Dashboard.
+// Mantém os registros locais sincronizados com a lista do Feed.
 import {
   carregarOcorrencias,
   salvarOcorrencias,
 } from "../services/ocorrenciasStorage";
 
-const PerfilScreen = () => <Text>Perfil</Text>;
+const PerfilScreen = () => {
+  const { signOut } = useAuth();
+
+  return (
+    <View style={styles.profileScreen}>
+      <Button mode="contained" onPress={signOut}>
+        Sair da conta
+      </Button>
+    </View>
+  );
+};
 
 export const MenuBar = () => {
   const [index, setIndex] = React.useState(0);
@@ -153,6 +164,11 @@ export const MenuBar = () => {
 };
 
 const styles = StyleSheet.create({
+  profileScreen: {
+    flex: 1,
+    justifyContent: "center",
+    padding: 24,
+  },
   bottomBar: {
     backgroundColor: colors.brandBlue,
     elevation: 0,
