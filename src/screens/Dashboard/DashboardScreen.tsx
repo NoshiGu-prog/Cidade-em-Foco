@@ -1,21 +1,17 @@
-// Item 10: useEffect e useState acompanham os registros salvos.
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
 import { BarChart, PieChart } from "react-native-gifted-charts";
-import { Card, Text } from "react-native-paper";
+import { Button, Card, Text } from "react-native-paper";
 import { Text as SvgText } from "react-native-svg";
-import { ocorrenciasMock } from "../../components/mock";
 import { obterStatusAtual } from "../../services/historicoStatus";
 
-// Item 10: importa a regra de agrupamento e o acesso aos registros salvos.
+// Item 10: importa a regra de agrupamento de ocorrências semelhantes.
 import {
   agruparOcorrenciasSemelhantes,
   RAIO_AGRUPAMENTO_METROS,
 } from "../../services/ocorrenciasSemelhantes";
-import {
-  assinarAtualizacoesOcorrencias,
-  carregarOcorrencias,
-} from "../../services/ocorrenciasStorage";
+import { assinarAtualizacoesOcorrencias } from "../../services/ocorrenciasStorage";
+import { listarOcorrenciasApi } from "../../services/ocorrenciasApi";
 
 import {
   StatusOcorrencia,
@@ -73,31 +69,30 @@ function formatarDuracao(horas: number) {
 export function DashboardScreen() {
   const { width: windowWidth } = useWindowDimensions();
 
-  // Item 10: começa com os exemplos e usa a lista salva quando ela existe.
-  const [ocorrencias, setOcorrencias] = useState<OcorrenciaType[]>(ocorrenciasMock);
+  const [ocorrencias, setOcorrencias] = useState<OcorrenciaType[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erroCarga, setErroCarga] = useState<string | null>(null);
 
-  // Item 10: carrega a lista local e acompanha as alterações.
-  useEffect(() => {
-    let leituraAtual = true;
+  const carregarDados = useCallback(async () => {
+    setCarregando(true);
+    setErroCarga(null);
 
-    const cancelar = assinarAtualizacoesOcorrencias((lista) => {
-      leituraAtual = false;
-      setOcorrencias(lista);
-    });
-
-    carregarOcorrencias()
-      .then((lista) => {
-        if (leituraAtual && lista !== null) setOcorrencias(lista);
-      })
-      .catch((erro) => {
-        if (leituraAtual) console.error("Erro ao carregar ocorrências:", erro);
-      });
-
-    return () => {
-      leituraAtual = false;
-      cancelar();
-    };
+    try {
+      setOcorrencias(await listarOcorrenciasApi());
+    } catch (erro) {
+      console.error("Erro ao carregar ocorrências do painel:", erro);
+      setErroCarga("Não foi possível carregar os dados do painel.");
+    } finally {
+      setCarregando(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void carregarDados();
+    return assinarAtualizacoesOcorrencias(() => {
+      void carregarDados();
+    });
+  }, [carregarDados]);
 
   const dados = useMemo(() => {
     const agora = new Date();
@@ -209,6 +204,25 @@ export function DashboardScreen() {
     )}%`,
   }));
 
+  if (carregando && ocorrencias.length === 0) {
+    return (
+      <View style={dashboardStyles.loadState}>
+        <Text>Carregando dados do painel...</Text>
+      </View>
+    );
+  }
+
+  if (erroCarga && ocorrencias.length === 0) {
+    return (
+      <View style={dashboardStyles.loadState}>
+        <Text style={dashboardStyles.loadError}>{erroCarga}</Text>
+        <Button mode="contained" onPress={() => void carregarDados()}>
+          Tentar novamente
+        </Button>
+      </View>
+    );
+  }
+
   return (
     <ScrollView
       style={dashboardStyles.page}
@@ -224,6 +238,14 @@ export function DashboardScreen() {
           </Text>
         </View>
         <Text style={dashboardStyles.period}>ÚLTIMOS 30 DIAS</Text>
+        <Button
+          mode="outlined"
+          onPress={() => void carregarDados()}
+          loading={carregando}
+          disabled={carregando}
+        >
+          Atualizar
+        </Button>
       </View>
 
       <View style={dashboardStyles.metrics}>
@@ -478,6 +500,13 @@ export function DashboardScreen() {
           )}
         </Card.Content>
       </Card>
+
+      {erroCarga && (
+        <Text style={dashboardStyles.loadError}>
+          Não foi possível atualizar os dados. Exibindo os últimos dados
+          carregados.
+        </Text>
+      )}
     </ScrollView>
   );
 }

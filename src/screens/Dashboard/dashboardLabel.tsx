@@ -26,6 +26,15 @@ export function MetricCard({
 
 export const dashboardStyles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
+  loadState: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 16,
+    padding: 24,
+    backgroundColor: colors.background,
+  },
+  loadError: { color: "#b3261e", textAlign: "center" },
   content: {
     padding: 20,
     paddingBottom: 36,
