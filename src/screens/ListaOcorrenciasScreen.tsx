@@ -108,7 +108,9 @@ function OcorrenciaCard({
 
   return (
     <Card mode="elevated" style={styles.card}>
-      <Card.Cover source={{ uri: item.imagem }} style={styles.image} />
+      {item.imagem ? (
+       <Card.Cover source={{ uri: item.imagem }} style={styles.image} />
+      ) : null}
 
       <Card.Content style={styles.cardContent}>
         <View style={styles.cardHeader}>
@@ -153,14 +155,14 @@ function OcorrenciaCard({
 
         <View style={styles.statusControl}>
           <Text variant="titleSmall" style={styles.historyTitle}>
-            Alterar status — teste
+            Alterar status
           </Text>
 
           {/* ALTERADO: informa que as mudanças são salvas localmente. */}
           <Text variant="bodySmall" style={styles.notice}>
             {salvando
               ? "Salvando alteração..."
-              : "Alterações salvas neste navegador ou dispositivo."}
+              : "Alterações de status salvas automaticamente."}
           </Text>
 
           <View style={styles.statusOptions}>
