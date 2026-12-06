@@ -11,6 +11,14 @@
     "plugins": [
       "expo-font",
       "expo-image"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "4d5027fe-aabe-4af7-8cec-d3d60e8c7d8f"
+      }
+    },
+    "android": {
+      "package": "com.noshigusteam.cidadeemfoco"
+    }
   }
 }
