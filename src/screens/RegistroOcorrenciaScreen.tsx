@@ -211,7 +211,9 @@ export function RegistroOcorrenciaScreen({
         },
       ],
       criadaEm: new Date(),
-      imagem: fotoUri,
+      imagem: fotoBase64
+       ? `data:${fotoMimeType ?? "image/jpeg"};base64,${fotoBase64}`
+       : fotoUri,
       fotoUrl: fotoUri,
       latitude: localizacao.latitude,
       longitude: localizacao.longitude,
@@ -236,6 +238,19 @@ try {
   });
 
   await onRegister(ocorrencia);
+
+  form.reset({
+  descricao: "",
+  tipo: "OUTROS",
+  perigosa: false,
+});
+
+setFotoUri(null);
+setFotoBase64(null);
+setFotoMimeType(null);
+setLocalizacao(null);
+setEndereco(null);
+setErroLocalizacao(null);
 
   showSnackbar("Ocorrência registrada com sucesso!");
 } catch (erro) {

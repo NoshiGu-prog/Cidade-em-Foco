@@ -1,5 +1,5 @@
-import { OcorrenciaType } from "../types/ocorrencia";
 import { API_URL } from "../config/api";
+import { OcorrenciaType } from "../types/ocorrencia";
 
 interface HistoricoStatusApi {
   status_anterior: OcorrenciaType["historicoStatus"][number]["statusAnterior"];

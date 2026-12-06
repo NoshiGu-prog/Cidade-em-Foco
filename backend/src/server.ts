@@ -19,7 +19,7 @@ const backendRoot = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(backendRoot, "../.env") });
 
 const app = express();
-const PORT = 3333;
+const PORT = Number(process.env.PORT) || 3333;
 
 app.use(cors());
 app.use(express.json({ limit: "15mb" }));
@@ -186,6 +186,6 @@ app.get("/ocorrencias/:id/historico", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Backend rodando em http://localhost:${PORT}`);
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Backend rodando na porta ${PORT}`);
 });

@@ -3,10 +3,7 @@ import { FlatList, StyleSheet, View } from "react-native";
 import { Card, Searchbar, Text } from "react-native-paper";
 import { ocorrenciasMock } from "../components/mock";
 import { obterStatusAtual } from "../services/historicoStatus";
-import {
-  assinarAtualizacoesOcorrencias,
-  carregarOcorrencias,
-} from "../services/ocorrenciasStorage";
+import { listarOcorrenciasApi } from "../services/ocorrenciasApi";
 import { colors } from "../theme/theme";
 import type { OcorrenciaType, StatusOcorrencia } from "../types/ocorrencia";
 
@@ -152,37 +149,41 @@ export function AcompanhamentoStatusScreen({
     useState<OcorrenciaType[]>(ocorrenciasRecebidas);
 
   useEffect(() => {
-    let ativo = true;
+  let ativo = true;
 
-    async function carregar() {
-      try {
-        const salvas = await carregarOcorrencias();
+  async function carregar() {
+    try {
+      const ocorrenciasApi = await listarOcorrenciasApi();
 
-        if (ativo && salvas) {
-          setOcorrencias(mesclarOcorrencias(ocorrenciasRecebidas, salvas));
-        }
-      } catch (erro) {
-        console.log("Erro ao carregar ocorrências para acompanhamento:", erro);
+      const todas = [...ocorrenciasMock, ...ocorrenciasApi];
+
+      const ocorrenciasUnicas = Array.from(
+        new Map(
+          todas.map((ocorrencia) => [ocorrencia.id, ocorrencia]),
+        ).values(),
+      );
+
+      if (ativo) {
+        setOcorrencias(ocorrenciasUnicas);
+      }
+    } catch (erro) {
+      console.log(
+        "Erro ao carregar ocorrências para acompanhamento:",
+        erro,
+      );
+
+      if (ativo) {
+        setOcorrencias(ocorrenciasMock);
       }
     }
+  }
 
-    const cancelarAssinatura = assinarAtualizacoesOcorrencias(
-      (novasOcorrencias) => {
-        if (ativo) {
-          setOcorrencias(
-            mesclarOcorrencias(ocorrenciasRecebidas, novasOcorrencias),
-          );
-        }
-      },
-    );
+  void carregar();
 
-    void carregar();
-
-    return () => {
-      ativo = false;
-      cancelarAssinatura();
-    };
-  }, [ocorrenciasRecebidas]);
+  return () => {
+    ativo = false;
+  };
+}, []);
 
   const ocorrenciasFiltradas = useMemo(() => {
     const termo = busca.trim().toLocaleLowerCase("pt-BR");
